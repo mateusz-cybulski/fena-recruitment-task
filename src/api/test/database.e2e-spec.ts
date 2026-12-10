@@ -18,19 +18,24 @@ const POSTGRES_ERROR = {
   checkViolation: '23514',
 } as const;
 
-let dataSource: DataSource;
-let testDatabase: Awaited<ReturnType<typeof createTestDatabase>>;
+let openDataSource: DataSource | undefined;
+let testDatabase: Awaited<ReturnType<typeof createTestDatabase>> | undefined;
+
+const database = () => {
+  if (!openDataSource) throw new Error('The test database was not set up');
+  return openDataSource;
+};
 
 beforeAll(async () => {
   testDatabase = await createTestDatabase();
-  dataSource = await new DataSource(
+  openDataSource = await new DataSource(
     createDataSourceOptions(testDatabase.url),
   ).initialize();
-  await seedDatabase(dataSource);
+  await seedDatabase(openDataSource);
 });
 
 afterAll(async () => {
-  await dataSource?.destroy();
+  await openDataSource?.destroy();
   await testDatabase?.drop();
 });
 
@@ -39,57 +44,69 @@ const expectPostgresError = async (
   code: string,
 ) => {
   const error: unknown = await operation.catch((caught: unknown) => caught);
-  expect(error).toBeInstanceOf(QueryFailedError);
-  expect(
-    (error as QueryFailedError & { driverError: { code: string } }).driverError
-      .code,
-  ).toBe(code);
+  if (!(error instanceof QueryFailedError)) {
+    throw new Error(`Expected a database error, got ${String(error)}`);
+  }
+  const driverError: unknown = error.driverError;
+  const errorCode =
+    typeof driverError === 'object' &&
+    driverError !== null &&
+    'code' in driverError
+      ? driverError.code
+      : undefined;
+  expect(errorCode).toBe(code);
 };
 
-const insertOrder = (
+const insertOrder = async (
   customer: Customer,
   idempotencyKey: string,
   statuses: Pick<Order, 'status' | 'paymentStatus'>,
-) =>
-  dataSource.getRepository(Order).insert({
-    customerId: customer.id,
-    idempotencyKey,
-    idempotencyRequestHash: '0'.repeat(64),
-    ...statuses,
-    customerName: customer.name,
-    customerEmail: customer.email,
-    deliveryCountry: customer.deliveryCountry,
-    currency: customer.orderCurrency,
-    vatRateBasisPoints: 2000,
-    netTotalMinor: 1000,
-    discountTotalMinor: 0,
-    vatTotalMinor: 200,
-    totalMinor: 1200,
-    expiresAt: new Date(),
-  });
+) => {
+  await database()
+    .getRepository(Order)
+    .insert({
+      customerId: customer.id,
+      idempotencyKey,
+      idempotencyRequestHash: '0'.repeat(64),
+      ...statuses,
+      customerName: customer.name,
+      customerEmail: customer.email,
+      deliveryCountry: customer.deliveryCountry,
+      currency: customer.orderCurrency,
+      vatRateBasisPoints: 2000,
+      netTotalMinor: 1000,
+      discountTotalMinor: 0,
+      vatTotalMinor: 200,
+      totalMinor: 1200,
+      expiresAt: new Date(),
+    });
+  return database()
+    .getRepository(Order)
+    .findOneByOrFail({ customerId: customer.id, idempotencyKey });
+};
 
 describe('migrations', () => {
   it('match the entities', async () => {
-    const pending = await dataSource.driver.createSchemaBuilder().log();
+    const pending = await database().driver.createSchemaBuilder().log();
     expect(pending.upQueries.map((query) => query.query)).toEqual([]);
   });
 });
 
 describe('initial data', () => {
   it('is all inserted, with prices only in the currencies a product has', async () => {
-    expect(await dataSource.getRepository(Customer).count()).toBe(
+    expect(await database().getRepository(Customer).count()).toBe(
       SEED_CUSTOMERS.length,
     );
-    expect(await dataSource.getRepository(Product).count()).toBe(
+    expect(await database().getRepository(Product).count()).toBe(
       SEED_PRODUCTS.length,
     );
-    expect(await dataSource.getRepository(DiscountCoupon).count()).toBe(
+    expect(await database().getRepository(DiscountCoupon).count()).toBe(
       SEED_CUSTOMERS.flatMap((customer) => customer.discountCoupons).length,
     );
     const productWithoutEuroPrice = SEED_PRODUCTS.find(
       (product) => product.priceList.eurMinor === undefined,
     );
-    const prices = await dataSource
+    const prices = await database()
       .getRepository(ProductPrice)
       .findBy({ productId: productWithoutEuroPrice?.id });
     expect(prices.map((price) => price.currency)).toEqual(['GBP']);
@@ -97,16 +114,16 @@ describe('initial data', () => {
 
   it('can be seeded again without resetting what orders changed', async () => {
     const product = SEED_PRODUCTS[0];
-    await dataSource
+    await database()
       .getRepository(Product)
       .update({ id: product.id }, { inStock: -3 });
 
-    await seedDatabase(dataSource);
+    await seedDatabase(database());
 
-    expect(await dataSource.getRepository(Product).count()).toBe(
+    expect(await database().getRepository(Product).count()).toBe(
       SEED_PRODUCTS.length,
     );
-    const reloaded = await dataSource
+    const reloaded = await database()
       .getRepository(Product)
       .findOneByOrFail({ id: product.id });
     expect(reloaded.inStock).toBe(-3);
@@ -115,7 +132,7 @@ describe('initial data', () => {
 
 describe('order constraints', () => {
   it('refuse an order status that does not match its payment status', async () => {
-    const customer = await dataSource
+    const customer = await database()
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[0].id });
     await expectPostgresError(
@@ -128,33 +145,33 @@ describe('order constraints', () => {
   });
 
   it('refuse a second successful payment of the same order', async () => {
-    const customer = await dataSource
+    const customer = await database()
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[0].id });
-    const { identifiers } = await insertOrder(customer, 'paid-twice', {
+    const order = await insertOrder(customer, 'paid-twice', {
       status: 'confirmed',
       paymentStatus: 'paid',
     });
     const payment = {
-      orderId: identifiers[0].id as string,
+      orderId: order.id,
       method: 'card' as const,
       outcome: 'succeeded' as const,
       amountMinor: 1200,
       currency: customer.orderCurrency,
     };
-    await dataSource
+    await database()
       .getRepository(Payment)
       .insert({ ...payment, outcome: 'failed' });
-    await dataSource.getRepository(Payment).insert(payment);
+    await database().getRepository(Payment).insert(payment);
 
     await expectPostgresError(
-      dataSource.getRepository(Payment).insert(payment),
+      database().getRepository(Payment).insert(payment),
       POSTGRES_ERROR.uniqueViolation,
     );
   });
 
   it('give every order its own increasing number', async () => {
-    const customer = await dataSource
+    const customer = await database()
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[1].id });
     const first = await insertOrder(customer, 'numbered-first', {
@@ -165,13 +182,6 @@ describe('order constraints', () => {
       status: 'awaiting_payment',
       paymentStatus: 'pending',
     });
-    const orders = dataSource.getRepository(Order);
-    const firstNumber = (
-      await orders.findOneByOrFail({ id: first.identifiers[0].id as string })
-    ).number;
-    const secondNumber = (
-      await orders.findOneByOrFail({ id: second.identifiers[0].id as string })
-    ).number;
-    expect(secondNumber).toBeGreaterThan(firstNumber);
+    expect(second.number).toBeGreaterThan(first.number);
   });
 });

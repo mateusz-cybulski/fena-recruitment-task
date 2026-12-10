@@ -4,7 +4,7 @@ import type { PollingJob } from './polling-job.js';
 const INTERVAL_MILLISECONDS = 1_000;
 
 const createJob = (implementation: () => Promise<void>) => {
-  const run = vi.fn(implementation);
+  const run = vi.fn<() => Promise<void>>(implementation);
   const job: PollingJob = { name: 'test-job', intervalMilliseconds: INTERVAL_MILLISECONDS, run };
   return { job, run };
 };
