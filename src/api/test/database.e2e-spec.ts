@@ -1,13 +1,13 @@
 import { DataSource, QueryFailedError } from 'typeorm';
-import { ProductPrice } from '#src/products/product-price.entity.js';
-import { Product } from '#src/products/product.entity.js';
-import { Customer } from '#src/customers/customer.entity.js';
-import { DiscountCoupon } from '#src/customers/discount-coupon.entity.js';
-import { createDataSourceOptions } from '#src/database/data-source.js';
-import { SEED_CUSTOMERS, SEED_PRODUCTS } from '#src/database/seed/seed-data.js';
-import { seedDatabase } from '#src/database/seed/seed.js';
-import { Order } from '#src/orders/order.entity.js';
-import { Payment } from '#src/payments/payment.entity.js';
+import { ProductPrice } from '@src/products/product-price.entity.js';
+import { Product } from '@src/products/product.entity.js';
+import { Customer } from '@src/customers/customer.entity.js';
+import { DiscountCoupon } from '@src/customers/discount-coupon.entity.js';
+import { createDataSourceOptions } from '@src/database/data-source.js';
+import { SEED_CUSTOMERS, SEED_PRODUCTS } from '@src/database/seed/seed-data.js';
+import { seedDatabase } from '@src/database/seed/seed.js';
+import { Order } from '@src/orders/order.entity.js';
+import { Payment } from '@src/payments/payment.entity.js';
 import { createTestDatabase } from './support/test-database.js';
 
 const POSTGRES_ERROR = {

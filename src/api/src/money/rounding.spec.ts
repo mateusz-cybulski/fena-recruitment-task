@@ -1,4 +1,4 @@
-import { AMOUNT_LIMIT } from '#src/settings.js';
+import { AMOUNT_LIMIT } from '@src/settings.js';
 import { divideRoundingHalfUp, percentageOf } from './rounding.js';
 
 describe('divideRoundingHalfUp', () => {

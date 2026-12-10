@@ -4,7 +4,7 @@ import {
   SUPPORTED_CURRENCY_CODES,
   type CurrencyCode,
   type ProductCategory,
-} from '#src/settings.js';
+} from '@src/settings.js';
 import type { Product } from './product.entity.js';
 
 export class ProductPriceDto {

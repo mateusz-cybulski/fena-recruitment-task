@@ -2,7 +2,7 @@ import type {
   CountryCode,
   CurrencyCode,
   ProductCategory,
-} from '#src/settings.js';
+} from '@src/settings.js';
 
 export type PricedProduct = {
   id: string;

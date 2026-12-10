@@ -1,8 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { AppModule } from '#src/app.module.js';
-import { configureApp } from '#src/configure-app.js';
-import { readEnvironment } from '#src/environment.js';
+import { AppModule } from '@src/app.module.js';
+import { configureApp } from '@src/configure-app.js';
+import { readEnvironment } from '@src/environment.js';
 import { createTestDatabase } from './test-database.js';
 
 export async function createTestApp() {

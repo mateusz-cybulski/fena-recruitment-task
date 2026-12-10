@@ -1,6 +1,6 @@
 // Runs before the API and the worker start. Several instances may start together:
 // the advisory lock lets one apply the migrations while the others wait.
-import { createLogger } from '#src/logger.js';
+import { createLogger } from '@src/logger.js';
 import dataSource from './data-source.js';
 
 const MIGRATION_LOCK_KEY = 727_001;

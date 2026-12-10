@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import { Product } from '#src/products/product.entity.js';
-import { SEED_PRODUCTS } from '#src/database/seed/seed-data.js';
-import { seedDatabase } from '#src/database/seed/seed.js';
+import { Product } from '@src/products/product.entity.js';
+import { SEED_PRODUCTS } from '@src/database/seed/seed-data.js';
+import { seedDatabase } from '@src/database/seed/seed.js';
 import { createTestApp } from './support/test-app.js';
 
 let testApp: Awaited<ReturnType<typeof createTestApp>> | undefined;
