@@ -27,3 +27,8 @@ export async function insertOrder(
   });
   return orders.findOneByOrFail({ customerId: customer.id, idempotencyKey });
 }
+
+export const expireNow = (dataSource: DataSource, orderId: string) =>
+  dataSource
+    .getRepository(Order)
+    .update(orderId, { expiresAt: () => "now() - interval '1 second'" });

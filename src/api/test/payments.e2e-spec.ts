@@ -8,14 +8,10 @@ import { SEED_CUSTOMERS } from '@src/database/seed/data/customers.js';
 import { SEED_PRODUCTS } from '@src/database/seed/data/products.js';
 import { seedDatabase } from '@src/database/seed/seed.js';
 import { EmailNotification } from '@src/notifications/email-notification.entity.js';
-import { Order } from '@src/orders/order.entity.js';
-import {
-  PaymentGateway,
-  type ChargeRequest,
-  type ChargeResult,
-} from '@src/payments/payment-gateway.js';
+import { PaymentGateway } from '@src/payments/payment-gateway.js';
 import { Payment } from '@src/payments/payment.entity.js';
-import { SimulatedPaymentGateway } from '@src/payments/simulated-payment-gateway.js';
+import { expireNow } from './support/orders.js';
+import { ControlledPaymentGateway } from './support/payment-gateway.js';
 import { createTestApp } from './support/test-app.js';
 
 const [ALICE, SEAN, OLIVIA, NIAMH] = SEED_CUSTOMERS;
@@ -23,29 +19,6 @@ const [ALICE, SEAN, OLIVIA, NIAMH] = SEED_CUSTOMERS;
 const GIFT_WRAPPING = SEED_PRODUCTS.find(
   (product) => product.name === 'Gift wrapping',
 )?.id;
-
-class ControlledPaymentGateway extends SimulatedPaymentGateway {
-  charges: ChargeRequest[] = [];
-  cancelled: string[] = [];
-  beforeCharge: (() => Promise<void>) | undefined;
-
-  override async charge(chargeRequest: ChargeRequest): Promise<ChargeResult> {
-    this.charges.push(chargeRequest);
-    await this.beforeCharge?.();
-    return super.charge(chargeRequest);
-  }
-
-  override cancel(providerReference: string): Promise<void> {
-    this.cancelled.push(providerReference);
-    return Promise.resolve();
-  }
-
-  reset() {
-    this.charges = [];
-    this.cancelled = [];
-    this.beforeCharge = undefined;
-  }
-}
 
 const gateway = new ControlledPaymentGateway();
 
@@ -119,11 +92,6 @@ const paid = async (
 
 const rejected = async (orderId: string, status: number, body: object = {}) =>
   rejectionSchema.parse((await pay(orderId, body).expect(status)).body);
-
-const expireNow = (orderId: string) =>
-  database()
-    .getRepository(Order)
-    .update(orderId, { expiresAt: () => "now() - interval '1 second'" });
 
 const completedOrdersOf = async (customerId: string) =>
   (await database().getRepository(Customer).findOneByOrFail({ id: customerId }))
@@ -238,7 +206,7 @@ describe('POST /orders/:orderId/payments', () => {
 
   it('refuses a payment after the 10 minutes, before the worker expires the order', async () => {
     const order = await placeOrder(SEAN.email);
-    await expireNow(order.id);
+    await expireNow(database(), order.id);
 
     expect(await rejected(order.id, 409)).toMatchObject({
       code: 'order_not_payable',
@@ -252,18 +220,7 @@ describe('POST /orders/:orderId/payments', () => {
 
   it('refuses a second payment while the first is with the provider', async () => {
     const order = await placeOrder(OLIVIA.email);
-    let releaseCharge = () => {};
-    const chargeReleased = new Promise<void>((resolve) => {
-      releaseCharge = resolve;
-    });
-    let chargeStarted = () => {};
-    const charging = new Promise<void>((resolve) => {
-      chargeStarted = resolve;
-    });
-    gateway.beforeCharge = () => {
-      chargeStarted();
-      return chargeReleased;
-    };
+    const { charging, release } = gateway.holdNextCharge();
 
     const first = pay(order.id).then((response) => response);
     await charging;
@@ -272,7 +229,7 @@ describe('POST /orders/:orderId/payments', () => {
       code: 'payment_in_progress',
     });
 
-    releaseCharge();
+    release();
     const firstResponse = await first;
     expect(firstResponse.status).toBe(201);
     expect(paymentResultSchema.parse(firstResponse.body).payment.status).toBe(
@@ -284,7 +241,7 @@ describe('POST /orders/:orderId/payments', () => {
   it('cancels the charge when the order expires while the provider is charging', async () => {
     const order = await placeOrder(ALICE.email);
     gateway.beforeCharge = async () => {
-      await expireNow(order.id);
+      await expireNow(database(), order.id);
     };
     const completedBefore = await completedOrdersOf(ALICE.id);
 
