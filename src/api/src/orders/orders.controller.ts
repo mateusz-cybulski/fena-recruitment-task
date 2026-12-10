@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -25,14 +24,12 @@ import {
   toUnprocessableEntity,
 } from './order-rejection.js';
 import {
-  idempotencyKeySchema,
-  placeOrderSchema,
-  type PlaceOrderRequest,
-} from './order-request.js';
+  IDEMPOTENCY_KEY_HEADER,
+  parseIdempotencyKey,
+} from '@src/idempotency/idempotency-key.js';
+import { placeOrderSchema, type PlaceOrderRequest } from './order-request.js';
 import { OrderDto } from './order.dto.js';
 import { OrdersService } from './orders.service.js';
-
-const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
 
 @ApiTags('orders')
 @Controller('orders')
@@ -64,15 +61,10 @@ export class OrdersController {
     @Body({ schema: placeOrderSchema }) body: PlaceOrderRequest,
     @Res({ passthrough: true }) response: Response,
   ): Promise<OrderDto> {
-    const idempotencyKey = idempotencyKeySchema.safeParse(idempotencyKeyHeader);
-    if (!idempotencyKey.success) {
-      throw new BadRequestException(
-        'The Idempotency-Key header is required, up to 200 characters',
-      );
-    }
+    const idempotencyKey = parseIdempotencyKey(idempotencyKeyHeader);
     try {
       const { order, replayed } = await this.orders.placeOrder(
-        idempotencyKey.data,
+        idempotencyKey,
         body,
       );
       response.status(replayed ? HttpStatus.OK : HttpStatus.CREATED);

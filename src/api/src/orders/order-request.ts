@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { customerEmailSchema } from '@src/customers/customer-email.schema.js';
+import { hashRequest } from '@src/idempotency/idempotency-key.js';
 import { ORDER_LIMIT, TEXT_LIMIT } from '@src/settings.js';
 
 export type RequestedLine = { productId: string; quantity: number };
@@ -14,12 +14,6 @@ export function mergeLines(lines: RequestedLine[]): RequestedLine[] {
     .map(([productId, quantity]) => ({ productId, quantity }))
     .sort((left, right) => left.productId.localeCompare(right.productId));
 }
-
-export const idempotencyKeySchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(TEXT_LIMIT.idempotencyKey);
 
 export const placeOrderSchema = z
   .strictObject({
@@ -56,13 +50,14 @@ export type PlaceOrderRequest = z.infer<typeof placeOrderSchema>;
 
 // Lines are merged and sorted first, so the same order written differently has the same hash.
 export function hashOrderRequest(request: PlaceOrderRequest): string {
-  const canonical = JSON.stringify({
-    email: request.email,
-    lines: request.lines.map(({ productId, quantity }) => [
-      productId,
-      quantity,
-    ]),
-    couponCode: request.couponCode ?? null,
-  });
-  return createHash('sha256').update(canonical).digest('hex');
+  return hashRequest(
+    JSON.stringify({
+      email: request.email,
+      lines: request.lines.map(({ productId, quantity }) => [
+        productId,
+        quantity,
+      ]),
+      couponCode: request.couponCode ?? null,
+    }),
+  );
 }
