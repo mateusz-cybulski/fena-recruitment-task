@@ -1,12 +1,28 @@
-// Business constants of the orders module. Environment-specific configuration lives in environment.ts.
+export const SUPPORTED_COUNTRY_CODES = ['GB', 'IE'] as const;
+export type CountryCode = (typeof SUPPORTED_COUNTRY_CODES)[number];
 
-export const SUPPORTED_COUNTRY = ['GB', 'IE'] as const;
-export type CountryCode = (typeof SUPPORTED_COUNTRY)[number];
+export const SUPPORTED_CURRENCY_CODES = ['GBP', 'EUR'] as const;
+export type CurrencyCode = (typeof SUPPORTED_CURRENCY_CODES)[number];
 
-export const SUPPORTED_CURRENCY = ['GBP', 'EUR'] as const;
-export type CurrencyCode = (typeof SUPPORTED_CURRENCY)[number];
+export const TEXT_LIMIT = {
+  countryCode: 2,
+  currencyCode: 3,
+  personName: 200,
+  email: 320,
+  productName: 200,
+  productDescription: 500,
+  category: 50,
+  couponCode: 50,
+  status: 30,
+  idempotencyKey: 200,
+  sha256Hex: 64,
+  providerReference: 200,
+  errorMessage: 500,
+} as const;
 
-// Standard VAT rates in basis points (1 bp = 0.01%), so tax is computed in integers.
+export const PRODUCT_CATEGORY_VALUES = ['furniture', 'electronics'] as const;
+export type ProductCategory = (typeof PRODUCT_CATEGORY_VALUES)[number];
+
 export const VAT_RATE_BASIS_POINTS: Record<CountryCode, number> = {
   GB: 2000,
   IE: 2300,
@@ -16,7 +32,7 @@ export const PAYMENT_TIMEOUT = {
   minutes: 10,
 } as const;
 
-// Statutory cooling-off period; by law it runs from delivery, here from payment (see README).
+// By law the window runs from delivery; without a shipping module it runs from payment here.
 export const REFUND_WINDOW_DAYS: Record<CountryCode, number> = {
   GB: 14,
   IE: 14,

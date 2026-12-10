@@ -38,12 +38,34 @@ docker compose up --build --watch
 """
 
 [tasks.install]
-description = "Install every component's dependencies (mise run install in src/<name> for one)"
+description = "Install every component's dependencies"
 run = "mise run '//src/...:install'"
 
 [tasks.check]
-description = "Run every component's checks, as CI does (mise run check in src/<name> for one)"
+description = "Run every component's checks, as CI does"
 run = "mise run '//src/...:check'"
+
+[tasks.test]
+description = "API unit tests"
+run = "mise run //src/api:test"
+
+[tasks."test:e2e"]
+description = "API end-to-end tests against PostgreSQL: DATABASE_URL, or a throwaway container when it is not set"
+run = "mise run //src/api:test:e2e"
+
+[tasks."migration:generate"]
+description = "Generate an API migration from the entities against the local database, e.g. mise run migration:generate AddRefundReason"
+usage = 'arg "<name>" help="Migration class name, in PascalCase"'
+run = 'mise run //src/api:migration:generate "${usage_name}"'
+
+[tasks.seed]
+description = "Insert the missing initial customers, coupons and products into the local database (the dev API does it on start)"
+run = "mise run //src/api:seed"
+
+[tasks.db]
+description = "Open psql on the local database of mise run dev; arguments go to psql, e.g. mise run db -- -c 'SELECT name FROM migrations'"
+run = "mise run //src/api:db --"
+raw = true
 
 [tasks.clean]
 description = "Remove the stack's containers (with caches such as Next's .next) and unused Docker build cache; data volumes stay (--all: also the stack's images and all build cache)"

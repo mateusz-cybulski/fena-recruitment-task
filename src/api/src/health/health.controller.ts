@@ -1,16 +1,28 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
 
 @ApiTags('health')
-@Controller('health')
+@Controller()
 export class HealthController {
   constructor(private readonly dataSource: DataSource) {}
 
-  @Get()
-  @ApiOkResponse({ description: 'The API and its database are reachable' })
+  @Get('health')
+  @ApiOkResponse({ description: 'The process is up' })
+  live() {
+    return { status: 'ok' };
+  }
+
+  @Get('ready')
+  @ApiOkResponse({
+    description: 'The API can serve: its database is reachable',
+  })
   @ApiServiceUnavailableResponse({ description: 'The database is unreachable' })
-  async check() {
+  async ready() {
     try {
       await this.dataSource.query('SELECT 1');
     } catch {
