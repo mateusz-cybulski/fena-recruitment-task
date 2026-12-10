@@ -106,7 +106,7 @@ flowchart LR
 ### Main flows
 
 - **Placing an order:** one transaction finds the customer by email, prices the order, reserves stock with a conditional `UPDATE` and holds the coupon. A repeated request with the same `Idempotency-Key` returns the existing order.
-- **Paying:** a conditional `UPDATE ... WHERE payment_status = 'pending' AND expires_at > now()` marks the order paid. In the same transaction the successful payment record and an `email_notification` row are written. The response does not wait for the email.
+- **Paying:** the provider is never called inside a database transaction. A short transaction first records the attempt as `processing`; a partial unique index allows one processing or successful attempt per order, so a double click or a second tab gets 409 instead of a second charge. Then the provider charges the card, with the attempt's id as its idempotency key. A second transaction confirms the order with a conditional `UPDATE ... WHERE payment_status = 'pending' AND expires_at > now()` and, in the same transaction, marks the attempt successful, redeems the coupon, counts the order for the customer and writes the `email_notification` row. If the order expired while the provider was charging, that `UPDATE` changes no row: the charge is cancelled and the attempt recorded as failed. A declined card is recorded as a failed attempt and the customer may try again. The response does not wait for the email.
 - **Expiring:** the worker periodically expires pending orders whose `expires_at` has passed, gives back stock and coupon, and queues the "payment expired" email. A payment and an expiry racing for the same order cannot both succeed: whichever `UPDATE` comes first wins, the other changes no row.
 - **Emails:** the worker claims due rows, sends them, and on failure retries with exponential backoff. After the last attempt the notification is marked `failed`, visible on the order and can be resent. A notification is never lost, because it is written in the same transaction as the event that caused it.
 - **Refunds:** a request moves the order to `refund_pending`; the worker calls the refund gateway, retries temporary failures and finishes with `refunded` (and an email) or `refund_failed`.
@@ -205,6 +205,7 @@ The brief leaves several rules open on purpose. These are the assumptions made, 
 - The worker polls the database every few seconds, so an order expires up to a few seconds after its 10 minutes. The API treats it as expired from the exact moment.
 - No invoices or accounting export; the data needed for them is stored on each order.
 - Order lists are not paginated beyond a fixed limit.
+- If the payment provider does not answer, the attempt stays `processing` and the order cannot be paid again until it is resolved. In production a worker job would ask the provider for the result of such attempts (by their idempotency key) and finish them; here they are left for manual handling.
 
 ## Automated tests
 
