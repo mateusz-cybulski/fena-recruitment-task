@@ -1,4 +1,4 @@
-import type { CurrencyCode } from '../../settings.js';
+import type { CurrencyCode } from '#src/settings.js';
 import { priceOrder } from './price-order.js';
 import type {
   AppliedCoupon,

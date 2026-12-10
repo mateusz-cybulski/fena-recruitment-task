@@ -11,9 +11,9 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import { TEXT_LIMIT } from '../settings.js';
-import { columnIn } from '../database/check-constraint.js';
-import { Order } from '../orders/order.entity.js';
+import { TEXT_LIMIT } from '#src/settings.js';
+import { columnIn } from '#src/database/check-constraint.js';
+import { Order } from '#src/orders/order.entity.js';
 
 export const EMAIL_TYPE_VALUES = [
   'order_confirmed',

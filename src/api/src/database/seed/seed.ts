@@ -1,9 +1,9 @@
 import type { DataSource } from 'typeorm';
-import { ProductPrice } from '../../catalog/product-price.entity.js';
-import { Product } from '../../catalog/product.entity.js';
-import { Customer } from '../../customers/customer.entity.js';
-import { DiscountCoupon } from '../../customers/discount-coupon.entity.js';
-import type { CurrencyCode } from '../../settings.js';
+import { ProductPrice } from '#src/catalog/product-price.entity.js';
+import { Product } from '#src/catalog/product.entity.js';
+import { Customer } from '#src/customers/customer.entity.js';
+import { DiscountCoupon } from '#src/customers/discount-coupon.entity.js';
+import type { CurrencyCode } from '#src/settings.js';
 import { SEED_CUSTOMERS, SEED_PRODUCTS } from './seed-data.js';
 
 // No upsert: the dev API seeds on every start, and must not reset stock or counters that orders changed.

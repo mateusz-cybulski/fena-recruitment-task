@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { createDataSourceOptions } from '../../src/database/data-source.js';
+import { createDataSourceOptions } from '#src/database/data-source.js';
 
 // Each test file gets its own database: Vitest runs files in parallel.
 export async function createTestDatabase() {
