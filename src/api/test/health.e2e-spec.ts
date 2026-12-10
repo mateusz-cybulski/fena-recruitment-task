@@ -1,36 +1,20 @@
-import { Test } from '@nestjs/testing';
-import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { AppModule } from '#src/app.module.js';
-import { configureApp } from '#src/configure-app.js';
-import { readEnvironment } from '#src/environment.js';
-import { createTestDatabase } from './support/test-database.js';
+import { createTestApp } from './support/test-app.js';
 
-let openApp: NestExpressApplication | undefined;
-let testDatabase: Awaited<ReturnType<typeof createTestDatabase>> | undefined;
-const originalDatabaseUrl = process.env.DATABASE_URL;
+let testApp: Awaited<ReturnType<typeof createTestApp>> | undefined;
 
 const app = () => {
-  if (!openApp) throw new Error('The application was not set up');
-  return openApp;
+  if (!testApp) throw new Error('The application was not set up');
+  return testApp.app;
 };
 
 beforeAll(async () => {
-  testDatabase = await createTestDatabase();
-  process.env.DATABASE_URL = testDatabase.url;
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
-  openApp = moduleRef.createNestApplication<NestExpressApplication>();
-  configureApp(openApp, readEnvironment());
-  await openApp.init();
+  testApp = await createTestApp();
 });
 
 afterAll(async () => {
-  await openApp?.close();
-  process.env.DATABASE_URL = originalDatabaseUrl;
-  await testDatabase?.drop();
+  await testApp?.close();
 });
 
 describe('GET /health', () => {
