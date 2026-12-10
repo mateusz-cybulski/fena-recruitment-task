@@ -7,8 +7,8 @@ import { createDataSourceOptions } from '@src/database/data-source.js';
 import { SEED_CUSTOMERS } from '@src/database/seed/data/customers.js';
 import { SEED_PRODUCTS } from '@src/database/seed/data/products.js';
 import { seedDatabase } from '@src/database/seed/seed.js';
-import { Order } from '@src/orders/order.entity.js';
 import { Payment } from '@src/payments/payment.entity.js';
+import { insertOrder } from './support/orders.js';
 import { createTestDatabase } from './support/test-database.js';
 
 const POSTGRES_ERROR = {
@@ -53,34 +53,6 @@ const expectPostgresError = async (
       ? driverError.code
       : undefined;
   expect(errorCode).toBe(code);
-};
-
-const insertOrder = async (
-  customer: Customer,
-  idempotencyKey: string,
-  statuses: Pick<Order, 'status' | 'paymentStatus'>,
-) => {
-  await database()
-    .getRepository(Order)
-    .insert({
-      customerId: customer.id,
-      idempotencyKey,
-      idempotencyRequestHash: '0'.repeat(64),
-      ...statuses,
-      customerName: customer.name,
-      customerEmail: customer.email,
-      deliveryCountry: customer.deliveryCountry,
-      currency: customer.orderCurrency,
-      vatRateBasisPoints: 2000,
-      netTotalMinor: 1000,
-      discountTotalMinor: 0,
-      vatTotalMinor: 200,
-      totalMinor: 1200,
-      expiresAt: new Date(),
-    });
-  return database()
-    .getRepository(Order)
-    .findOneByOrFail({ customerId: customer.id, idempotencyKey });
 };
 
 describe('migrations', () => {
@@ -134,7 +106,7 @@ describe('order constraints', () => {
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[0].id });
     await expectPostgresError(
-      insertOrder(customer, 'mismatched-statuses', {
+      insertOrder(database(), customer, 'mismatched-statuses', {
         status: 'confirmed',
         paymentStatus: 'expired',
       }),
@@ -146,7 +118,7 @@ describe('order constraints', () => {
     const customer = await database()
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[0].id });
-    const order = await insertOrder(customer, 'paid-twice', {
+    const order = await insertOrder(database(), customer, 'paid-twice', {
       status: 'confirmed',
       paymentStatus: 'paid',
     });
@@ -172,11 +144,11 @@ describe('order constraints', () => {
     const customer = await database()
       .getRepository(Customer)
       .findOneByOrFail({ id: SEED_CUSTOMERS[1].id });
-    const first = await insertOrder(customer, 'numbered-first', {
+    const first = await insertOrder(database(), customer, 'numbered-first', {
       status: 'awaiting_payment',
       paymentStatus: 'pending',
     });
-    const second = await insertOrder(customer, 'numbered-second', {
+    const second = await insertOrder(database(), customer, 'numbered-second', {
       status: 'awaiting_payment',
       paymentStatus: 'pending',
     });

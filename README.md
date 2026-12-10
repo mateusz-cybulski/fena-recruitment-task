@@ -193,7 +193,7 @@ The brief leaves several rules open on purpose. These are the assumptions made, 
 
 **Access and formats**
 
-31. The order list shows the orders of the email entered. There is no authentication (out of scope), so anyone who knows an email can see its orders; order ids are random UUIDs.
+31. The order list shows the orders of the email entered. There is no authentication (out of scope), so anyone who knows an email can see its orders, and its profile and coupons (`POST /customers/lookup`); order ids are random UUIDs. There is no endpoint that lists customers, and the email is sent in the request body, not the URL, so it stays out of access logs.
 32. Orders are accepted only for GB and IE.
 33. Times are stored in UTC and shown in the browser's time zone; amounts are formatted per currency. Emails and the interface are in English.
 
