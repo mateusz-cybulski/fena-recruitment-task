@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { Customer } from '@src/customers/customer.entity.js';
 import { DiscountCoupon } from '@src/customers/discount-coupon.entity.js';
-import { SEED_CUSTOMERS } from '@src/database/seed/seed-data.js';
+import { SEED_CUSTOMERS } from '@src/database/seed/data/customers.js';
 import { seedDatabase } from '@src/database/seed/seed.js';
 import { insertOrder } from './support/orders.js';
 import { createTestApp } from './support/test-app.js';
