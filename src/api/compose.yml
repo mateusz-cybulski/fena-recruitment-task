@@ -17,9 +17,13 @@ x-api-image: &api-image
         target: /app
         ignore:
           - src/database/migrations/
+          - src/database/seed/
       - action: sync+restart
         path: src/database/migrations
         target: /app/src/database/migrations
+      - action: sync+restart
+        path: src/database/seed
+        target: /app/src/database/seed
       - action: rebuild
         path: package.json
       - action: rebuild

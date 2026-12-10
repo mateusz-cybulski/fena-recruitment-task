@@ -40,5 +40,11 @@ env = { DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://orde
 run = [
   "npx nest build",
   "npx typeorm -d dist/database/data-source.js migration:generate \"src/database/migrations/${usage_name}\"",
+  "npx prettier --write src/database/migrations/",
   "echo 'Add the new class to migrations in src/database/data-source.ts'",
 ]
+
+[tasks.seed]
+description = "Insert the initial customers, coupons and products that are missing into the local database (the dev API does it on start)"
+env = { DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://orders:orders@localhost:5432/orders') }}" }
+run = ["npx nest build", "node dist/database/seed/run-seed.js"]

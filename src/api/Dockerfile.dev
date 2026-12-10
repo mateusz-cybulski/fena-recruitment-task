@@ -4,4 +4,4 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 EXPOSE 8080
-CMD ["sh", "-c", "npx nest build && node dist/database/migrate.js && exec npx nest start --watch --preserveWatchOutput"]
+CMD ["sh", "-c", "npx nest build && node dist/database/migrate.js && node dist/database/seed/run-seed.js && exec npx nest start --watch --preserveWatchOutput"]
