@@ -28,6 +28,11 @@ export const VAT_RATE_BASIS_POINTS: Record<CountryCode, number> = {
   IE: 2300,
 } as const;
 
+// Amounts are stored in PostgreSQL integer columns.
+export const AMOUNT_LIMIT = {
+  maximumMinor: 2_147_483_647,
+} as const;
+
 export const PAYMENT_TIMEOUT = {
   minutes: 10,
 } as const;
