@@ -1,4 +1,4 @@
-import { createLogger } from '#src/logger.js';
+import { createLogger } from '@src/logger.js';
 import dataSource from '../data-source.js';
 import { seedDatabase } from './seed.js';
 

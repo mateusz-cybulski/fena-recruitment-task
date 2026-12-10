@@ -10,13 +10,13 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '#src/database/check-constraint.js';
+import { columnIn } from '@src/database/check-constraint.js';
 import {
   PRODUCT_CATEGORY_VALUES,
   type ProductCategory,
   TEXT_LIMIT,
-} from '#src/settings.js';
-import type { Order } from '#src/orders/order.entity.js';
+} from '@src/settings.js';
+import type { Order } from '@src/orders/order.entity.js';
 import { Customer } from './customer.entity.js';
 
 @Entity()
