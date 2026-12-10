@@ -34,7 +34,7 @@ description = "Everything CI checks: lint, types, unit and end-to-end tests, bui
 depends = ["lint", "typecheck", "test", "test:e2e", "build"]
 
 [tasks."migration:generate"]
-description = "Generate a migration from the entities against the local database, e.g. mise run migration:generate AddOrders"
+description = "Generate a migration from the entities against the local database"
 usage = 'arg "<name>" help="Migration class name, in PascalCase"'
 env = { DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://orders:orders@localhost:5432/orders') }}" }
 run = [
@@ -48,3 +48,8 @@ run = [
 description = "Insert the initial customers, coupons and products that are missing into the local database (the dev API does it on start)"
 env = { DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://orders:orders@localhost:5432/orders') }}" }
 run = ["npx nest build", "node dist/database/seed/run-seed.js"]
+
+[tasks.db]
+description = "Open psql on the local database of mise run dev; arguments go to psql"
+run = "docker compose exec postgres psql -U orders -d orders"
+raw = true

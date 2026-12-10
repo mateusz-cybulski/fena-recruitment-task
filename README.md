@@ -34,7 +34,7 @@ mise run dev              # builds and starts the whole stack; code changes relo
 
 The API and the worker apply pending database migrations when they start. Code changes are synced into the containers and reload; a change to `package.json` rebuilds the image.
 
-The API inserts the initial customers, coupons and products when it starts (`mise run seed` in `src/api` does the same against the local database). Rows that already exist are left alone, so restarts keep the stock and counters that orders changed. The data was written for this project, because the brief ships no data files; it follows the brief's structures (`src/api/src/database/seed/seed-data.ts`) and covers the edge cases on purpose:
+The API inserts the initial customers, coupons and products when it starts (`mise run seed` does the same against the local database). Rows that already exist are left alone, so restarts keep the stock and counters that orders changed. The data was written for this project, because the brief ships no data files; it follows the brief's structures (`src/api/src/database/seed/seed-data.ts`) and covers the edge cases on purpose:
 
 | Customer (email) | Delivery, currency | Coupons |
 | --- | --- | --- |
@@ -45,16 +45,16 @@ The API inserts the initial customers, coupons and products when it starts (`mis
 
 Products include one with a single unit left (27-inch monitor), out-of-stock ones with and without backorder (Walnut bookshelf, Standing desk), one priced only in GBP and one only in EUR, and two without a category.
 
-Every command is a mise task, run in the repository root for all components or in `src/<name>` for one (`mise tasks` lists them):
+Every command is a mise task, run from the repository root (`mise tasks` lists them):
 
 ```bash
 mise run install     # dependencies, for editors and local checks
 mise run check       # everything CI checks: lint, types, unit and end-to-end tests, build
-
-cd src/api
-mise run test        # unit tests
-mise run test:e2e    # end-to-end tests; without DATABASE_URL they start a throwaway PostgreSQL container
-mise run migration:generate AddOrders   # a migration from the entities, against the local database
+mise run test        # API unit tests
+mise run test:e2e    # API end-to-end tests; without DATABASE_URL they start a throwaway PostgreSQL container
+mise run migration:generate AddRefundReason   # an API migration from the entities, against the local database
+mise run seed        # insert the missing initial data into the local database
+mise run db          # psql on the local database, e.g. \dt or \d "order"; mise run db -- -c '<SQL>' runs one query
 ```
 
 GitHub Actions runs `mise run install` and `mise run check` for every component on each push (`.github/workflows/checks.yml`).
