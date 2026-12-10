@@ -151,7 +151,7 @@ The brief leaves several rules open on purpose. These are the assumptions made, 
 4. A product without a price in the customer's currency cannot be ordered by that customer; it is shown as unavailable in that currency. There is no currency conversion.
 5. Prices are net. VAT is the standard rate of the delivery country: GB 20%, IE 23%.
 6. The order keeps a copy of everything it was priced with: product names, categories, unit prices, VAT rate, discount, and the customer's country, currency and email. Later changes to products or customers do not change placed orders.
-7. Quantity per line is a whole number from 1 to 100 (a setting). The limit is input validation of this module, not a product rule: it stops typing mistakes and abuse, and keeps amounts within the database column range. The same product listed twice is merged into one line.
+7. Quantity per line is a whole number from 1 to 100 (a setting). The limit is input validation of this module, not a product rule: it stops typing mistakes and abuse. An order whose amounts would exceed the integer columns of the database is refused with 422. The same product listed twice is merged into one line.
 8. Totals: line net amounts; the discount per eligible line, rounded half-up to the minor unit; VAT once on the discounted net total, rounded half-up; amount payable = net − discount + VAT.
 
 **Coupons**
