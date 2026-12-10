@@ -4,7 +4,8 @@ import { Product } from '@src/products/product.entity.js';
 import { Customer } from '@src/customers/customer.entity.js';
 import { DiscountCoupon } from '@src/customers/discount-coupon.entity.js';
 import type { CurrencyCode } from '@src/settings.js';
-import { SEED_CUSTOMERS, SEED_PRODUCTS } from './seed-data.js';
+import { SEED_CUSTOMERS } from './data/customers.js';
+import { SEED_PRODUCTS } from './data/products.js';
 
 // No upsert: the dev API seeds on every start, and must not reset stock or counters that orders changed.
 export async function seedDatabase(dataSource: DataSource) {

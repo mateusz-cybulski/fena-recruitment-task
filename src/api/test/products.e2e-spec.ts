@@ -2,7 +2,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { Product } from '@src/products/product.entity.js';
-import { SEED_PRODUCTS } from '@src/database/seed/seed-data.js';
+import { SEED_PRODUCTS } from '@src/database/seed/data/products.js';
 import { seedDatabase } from '@src/database/seed/seed.js';
 import { createTestApp } from './support/test-app.js';
 

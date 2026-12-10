@@ -34,7 +34,7 @@ mise run dev              # builds and starts the whole stack; code changes relo
 
 The API and the worker apply pending database migrations when they start. Code changes are synced into the containers and reload; a change to `package.json` rebuilds the image.
 
-The API inserts the initial customers, coupons and products when it starts (`mise run seed` does the same against the local database). Rows that already exist are left alone, so restarts keep the stock and counters that orders changed. The data was written for this project, because the brief ships no data files; it follows the brief's structures (`src/api/src/database/seed/seed-data.ts`) and covers the edge cases on purpose:
+The API inserts the initial customers, coupons and products when it starts (`mise run seed` does the same against the local database). Rows that already exist are left alone, so restarts keep the stock and counters that orders changed. The data was written for this project, because the brief ships no data files; it follows the brief's structures (`src/api/src/database/seed/data/`) and covers the edge cases on purpose:
 
 | Customer (email) | Delivery, currency | Coupons |
 | --- | --- | --- |
