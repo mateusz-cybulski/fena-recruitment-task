@@ -17,7 +17,7 @@ The Orders module of an e-commerce shop for customers in the United Kingdom and 
 
 ## Running locally
 
-Requirements: Docker and [mise](https://mise.jdx.dev). On Apple Silicon, enable Rosetta for x86_64/amd64 emulation in Docker Desktop: every image is `linux/amd64`, as in production.
+Requirements: Docker and [mise](https://mise.jdx.dev). On Apple Silicon, enable Rosetta for x86_64/amd64 emulation in Docker Desktop: every image is `linux/amd64`, as on typical production hosts.
 
 ```bash
 mise install --monorepo   # Node.js and the repository tools, at the pinned versions
@@ -210,7 +210,7 @@ The brief leaves several rules open on purpose. These are the assumptions made, 
 
 Beyond what is implemented, a production deployment needs:
 
-- **Hosting:** the API, worker and frontend as separate services with health checks and autoscaling. The project template deploys each `src/<name>` folder as one Cloud Run service that scales to zero, so today only the API and the frontend would be deployed. The worker shares the API's code and image; it needs its own service started with `dist/worker.js`, at least one instance and CPU always allocated (it polls rather than serves requests). That is a change to the template's Terraform module.
+- **Hosting and deployment:** infrastructure as code and a deploy pipeline (out of scope here: the repository has CI checks only). The API, worker and frontend run as separate services with health checks; the API and frontend autoscale. The worker shares the API's image, is started with `dist/worker.js` and needs at least one instance with CPU always allocated, because it polls rather than serves requests (on a serverless platform such as Cloud Run: minimum instances 1, CPU always on).
 - **Migrations as a deploy step:** once schema changes grow, run migrations as a separate job in the deploy pipeline instead of on startup. A failed migration then stops the deploy before the new version takes traffic (instead of every instance restarting in a loop), a long migration cannot exceed the instances' startup timeout, and the application's database user can lose the right to change the schema. Migrations must stay backward compatible either way, as old instances keep running during a rolling deploy.
 - **Database:** managed PostgreSQL with automated backups, point-in-time recovery and a tested restore; connection pooling sized for API and worker instances.
 - **Secrets** in a secret manager, separate per environment.

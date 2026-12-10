@@ -1,8 +1,4 @@
 mise.local.toml
-.terraform/
-*.tfstate
-*.tfstate.*
-tfplan
 
 # Claude Code plugins downloaded for this project (see CLAUDE_CODE_PLUGIN_CACHE_DIR in mise.toml)
 .claude/plugins/
@@ -10,7 +6,7 @@ tfplan
 # Your agents branch checked out for editing (mise run skill-import / skill-publish)
 .agents/
 
-# Local secrets (mise run env writes them); examples are committed
+# Local secrets; examples are committed
 .env
 .env.*
 !.env.example
