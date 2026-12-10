@@ -8,14 +8,14 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '#src/database/check-constraint.js';
+import { columnIn } from '@src/database/check-constraint.js';
 import {
   SUPPORTED_COUNTRY_CODES,
   SUPPORTED_CURRENCY_CODES,
   type CountryCode,
   type CurrencyCode,
   TEXT_LIMIT,
-} from '#src/settings.js';
+} from '@src/settings.js';
 import { DiscountCoupon } from './discount-coupon.entity.js';
 
 @Entity()

@@ -9,13 +9,13 @@ import {
   PrimaryGeneratedColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '#src/database/check-constraint.js';
-import { Order } from '#src/orders/order.entity.js';
+import { columnIn } from '@src/database/check-constraint.js';
+import { Order } from '@src/orders/order.entity.js';
 import {
   SUPPORTED_CURRENCY_CODES,
   type CurrencyCode,
   TEXT_LIMIT,
-} from '#src/settings.js';
+} from '@src/settings.js';
 
 export const PAYMENT_METHOD_VALUES = ['card', 'fully_discounted'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHOD_VALUES)[number];

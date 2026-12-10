@@ -13,9 +13,9 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import type { DiscountCoupon } from '#src/customers/discount-coupon.entity.js';
-import { Customer } from '#src/customers/customer.entity.js';
-import { columnIn } from '#src/database/check-constraint.js';
+import type { DiscountCoupon } from '@src/customers/discount-coupon.entity.js';
+import { Customer } from '@src/customers/customer.entity.js';
+import { columnIn } from '@src/database/check-constraint.js';
 import {
   PRODUCT_CATEGORY_VALUES,
   SUPPORTED_COUNTRY_CODES,
@@ -24,7 +24,7 @@ import {
   type CurrencyCode,
   type ProductCategory,
   TEXT_LIMIT,
-} from '#src/settings.js';
+} from '@src/settings.js';
 import { OrderLine } from './order-line.entity.js';
 
 export const ORDER_STATUS_VALUES = [

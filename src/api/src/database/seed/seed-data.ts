@@ -2,7 +2,7 @@ import type {
   CountryCode,
   CurrencyCode,
   ProductCategory,
-} from '#src/settings.js';
+} from '@src/settings.js';
 
 type SeedDiscountCoupon = {
   code: string;

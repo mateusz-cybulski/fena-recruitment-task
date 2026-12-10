@@ -7,12 +7,12 @@ import {
   PrimaryColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '#src/database/check-constraint.js';
+import { columnIn } from '@src/database/check-constraint.js';
 import {
   SUPPORTED_CURRENCY_CODES,
   type CurrencyCode,
   TEXT_LIMIT,
-} from '#src/settings.js';
+} from '@src/settings.js';
 import { Product } from './product.entity.js';
 
 @Entity()
