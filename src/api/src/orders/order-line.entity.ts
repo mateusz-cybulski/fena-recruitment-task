@@ -8,7 +8,7 @@ import {
   Unique,
   type Relation,
 } from 'typeorm';
-import { Product } from '@src/catalog/product.entity.js';
+import { Product } from '@src/products/product.entity.js';
 import { columnIn } from '@src/database/check-constraint.js';
 import {
   PRODUCT_CATEGORY_VALUES,
