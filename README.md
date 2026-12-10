@@ -27,7 +27,7 @@ mise run dev              # builds and starts the whole stack; code changes relo
 | Service | Purpose | Local address |
 | --- | --- | --- |
 | `frontend` | Next.js shop | http://localhost:3000 |
-| `api` | NestJS REST API, OpenAPI docs at `/docs` | http://localhost:8080 |
+| `api` | NestJS REST API; OpenAPI docs at `/docs`, liveness at `/health`, readiness (database reachable) at `/ready` | http://localhost:8080 |
 | `worker` | Payment expiry, emails, refunds | (no port) |
 | `postgres` | PostgreSQL 17 | localhost:5432 |
 | `mailpit` | Catches every email sent by the app | http://localhost:8025 |

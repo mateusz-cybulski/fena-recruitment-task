@@ -1,20 +1,21 @@
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { Server } from 'node:http';
 import { AppModule } from './app.module.js';
+import { configureApp } from './configure-app.js';
 import { readEnvironment } from './environment.js';
+import { createLogger } from './logger.js';
+
+const KEEP_ALIVE_TIMEOUT_MILLISECONDS = 65_000;
 
 const environment = readEnvironment();
-const app = await NestFactory.create<NestExpressApplication>(AppModule);
+const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+  logger: createLogger(),
+});
+configureApp(app, environment);
 
-app.enableShutdownHooks();
-// TLS ends at the load balancer; trust its forwarded headers so generated URLs are https.
-app.set('trust proxy', true);
-if (environment.FRONTEND_URL) {
-  app.enableCors({ origin: environment.FRONTEND_URL });
-}
-
-const openApiConfig = new DocumentBuilder().setTitle('Orders API').setVersion('1.0').build();
-SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, openApiConfig));
+// Longer than the load balancer's idle timeout, or it reuses a connection Node already closed (502).
+(app.getHttpServer() as Server).keepAliveTimeout =
+  KEEP_ALIVE_TIMEOUT_MILLISECONDS;
 
 await app.listen(environment.PORT, '0.0.0.0');
