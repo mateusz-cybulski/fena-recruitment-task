@@ -8,13 +8,13 @@ import {
   Unique,
   type Relation,
 } from 'typeorm';
-import { Product } from '../catalog/product.entity.js';
-import { columnIn } from '../database/check-constraint.js';
+import { Product } from '#src/catalog/product.entity.js';
+import { columnIn } from '#src/database/check-constraint.js';
 import {
   PRODUCT_CATEGORY_VALUES,
   type ProductCategory,
   TEXT_LIMIT,
-} from '../settings.js';
+} from '#src/settings.js';
 import { Order } from './order.entity.js';
 
 @Entity()

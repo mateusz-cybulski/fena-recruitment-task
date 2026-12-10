@@ -10,13 +10,13 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '../database/check-constraint.js';
-import { Order } from '../orders/order.entity.js';
+import { columnIn } from '#src/database/check-constraint.js';
+import { Order } from '#src/orders/order.entity.js';
 import {
   SUPPORTED_CURRENCY_CODES,
   type CurrencyCode,
   TEXT_LIMIT,
-} from '../settings.js';
+} from '#src/settings.js';
 
 export const REFUND_STATUS_VALUES = ['pending', 'succeeded', 'failed'] as const;
 export type RefundStatus = (typeof REFUND_STATUS_VALUES)[number];

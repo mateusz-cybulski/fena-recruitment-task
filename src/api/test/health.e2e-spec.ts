@@ -2,9 +2,9 @@ import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/configure-app.js';
-import { readEnvironment } from '../src/environment.js';
+import { AppModule } from '#src/app.module.js';
+import { configureApp } from '#src/configure-app.js';
+import { readEnvironment } from '#src/environment.js';
 import { createTestDatabase } from './support/test-database.js';
 
 let openApp: NestExpressApplication | undefined;

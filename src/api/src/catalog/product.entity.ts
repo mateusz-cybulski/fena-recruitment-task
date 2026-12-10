@@ -8,12 +8,12 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import { columnIn } from '../database/check-constraint.js';
+import { columnIn } from '#src/database/check-constraint.js';
 import {
   PRODUCT_CATEGORY_VALUES,
   type ProductCategory,
   TEXT_LIMIT,
-} from '../settings.js';
+} from '#src/settings.js';
 import { ProductPrice } from './product-price.entity.js';
 
 @Entity()

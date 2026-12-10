@@ -1,12 +1,12 @@
-import { Product } from '../catalog/product.entity.js';
-import { ProductPrice } from '../catalog/product-price.entity.js';
-import { Customer } from '../customers/customer.entity.js';
-import { DiscountCoupon } from '../customers/discount-coupon.entity.js';
-import { EmailNotification } from '../notifications/email-notification.entity.js';
-import { OrderLine } from '../orders/order-line.entity.js';
-import { Order } from '../orders/order.entity.js';
-import { Payment } from '../payments/payment.entity.js';
-import { Refund } from '../refunds/refund.entity.js';
+import { Product } from '#src/catalog/product.entity.js';
+import { ProductPrice } from '#src/catalog/product-price.entity.js';
+import { Customer } from '#src/customers/customer.entity.js';
+import { DiscountCoupon } from '#src/customers/discount-coupon.entity.js';
+import { EmailNotification } from '#src/notifications/email-notification.entity.js';
+import { OrderLine } from '#src/orders/order-line.entity.js';
+import { Order } from '#src/orders/order.entity.js';
+import { Payment } from '#src/payments/payment.entity.js';
+import { Refund } from '#src/refunds/refund.entity.js';
 
 export const ENTITY_CLASSES = [
   Customer,

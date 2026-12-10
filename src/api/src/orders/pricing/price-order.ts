@@ -1,5 +1,5 @@
-import { divideRoundingHalfUp, percentageOf } from '../../money/rounding.js';
-import { AMOUNT_LIMIT, VAT_RATE_BASIS_POINTS } from '../../settings.js';
+import { divideRoundingHalfUp, percentageOf } from '#src/money/rounding.js';
+import { AMOUNT_LIMIT, VAT_RATE_BASIS_POINTS } from '#src/settings.js';
 import type {
   AppliedCoupon,
   PricedLine,
