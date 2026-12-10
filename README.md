@@ -123,7 +123,7 @@ flowchart LR
 
 ## Technical decisions
 
-- **NestJS on Node.js and TypeScript.** Modules with explicit boundaries (catalogue, customers, pricing, orders, payments, refunds, notifications) and dependency injection, so the simulated providers are swapped in tests and later for real ones.
+- **NestJS on Node.js and TypeScript.** Modules with explicit boundaries (products, customers, orders with their pricing, payments, refunds, notifications) and dependency injection, so the simulated providers are swapped in tests and later for real ones.
 - **PostgreSQL** for transactions, conditional updates, row locks with `SKIP LOCKED`, partial indexes and `timestamptz`. SQLite cannot handle concurrent writers from several instances.
 - **TypeORM 1.x** for its first-party Nest integration and migrations generated from entities. Its pitfalls were checked against PostgreSQL before use: no lock around migrations, `update()` ignoring soft delete, `bigint`/`numeric` returned as strings. They are handled explicitly.
 - **No Redis or message broker.** Every background job (expiry, emails, refunds) needs a durable record in the database anyway. A separate queue would duplicate that state and add a component that can fail independently. Polling a few indexed queries every few seconds is cheap at this scale, and the table can later feed a real queue without changing the business code.

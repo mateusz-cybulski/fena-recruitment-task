@@ -1,5 +1,5 @@
-import { Product } from '#src/catalog/product.entity.js';
-import { ProductPrice } from '#src/catalog/product-price.entity.js';
+import { Product } from '#src/products/product.entity.js';
+import { ProductPrice } from '#src/products/product-price.entity.js';
 import { Customer } from '#src/customers/customer.entity.js';
 import { DiscountCoupon } from '#src/customers/discount-coupon.entity.js';
 import { EmailNotification } from '#src/notifications/email-notification.entity.js';
