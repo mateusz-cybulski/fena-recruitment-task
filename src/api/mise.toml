@@ -1,0 +1,44 @@
+[tools]
+node = "22.23.3"
+
+[tasks.install]
+description = "Install the dependencies pinned in package-lock.json"
+run = "npm ci"
+
+[tasks.lint]
+description = "Lint the code (oxlint)"
+run = "npx oxlint --type-aware src/ test/"
+
+[tasks.format]
+description = "Format the code (Prettier)"
+run = "npx prettier --write 'src/**/*.ts' 'test/**/*.ts'"
+
+[tasks.typecheck]
+description = "Type-check the whole project"
+run = "npx tsc --noEmit"
+
+[tasks.test]
+description = "Unit tests"
+run = "npx vitest run"
+
+[tasks."test:e2e"]
+description = "End-to-end tests against PostgreSQL: DATABASE_URL, or a throwaway container when it is not set"
+run = "./scripts/with-test-database.sh npx vitest run --config ./vitest.config.e2e.ts"
+
+[tasks.build]
+description = "Compile to dist/"
+run = "npx nest build"
+
+[tasks.check]
+description = "Everything CI checks: lint, types, unit and end-to-end tests, build"
+depends = ["lint", "typecheck", "test", "test:e2e", "build"]
+
+[tasks."migration:generate"]
+description = "Generate a migration from the entities against the local database, e.g. mise run migration:generate AddOrders"
+usage = 'arg "<name>" help="Migration class name, in PascalCase"'
+env = { DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://orders:orders@localhost:5432/orders') }}" }
+run = [
+  "npx nest build",
+  "npx typeorm -d dist/database/data-source.js migration:generate \"src/database/migrations/${usage_name}\"",
+  "echo 'Add the new class to migrations in src/database/data-source.ts'",
+]

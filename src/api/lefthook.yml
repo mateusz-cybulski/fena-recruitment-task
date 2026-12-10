@@ -1,0 +1,13 @@
+pre-commit:
+  jobs:
+    - name: api-lint
+      root: src/api/
+      glob: "*.ts"
+      run: npx --no-install oxlint --type-aware {staged_files}
+
+    # Whole-project type check catches cross-file breakage (removed export, deleted file).
+    - name: api-typecheck
+      root: src/api/
+      run: |
+        git diff --cached --name-only --relative -- . | grep -qE '\.ts$' || exit 0
+        npx --no-install tsc --noEmit

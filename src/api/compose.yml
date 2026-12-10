@@ -1,0 +1,67 @@
+# Local dev services, included by .config/docker-compose.yml. Paths are relative to this file.
+x-api-image: &api-image
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  platform: linux/amd64
+  environment:
+    DATABASE_URL: postgres://orders:orders@postgres:5432/orders
+    SMTP_URL: smtp://mailpit:1025
+  depends_on:
+    postgres:
+      condition: service_healthy
+  develop:
+    watch:
+      - action: sync
+        path: .
+        target: /app
+        ignore:
+          - src/database/migrations/
+      - action: sync+restart
+        path: src/database/migrations
+        target: /app/src/database/migrations
+      - action: rebuild
+        path: package.json
+      - action: rebuild
+        path: package-lock.json
+
+services:
+  api:
+    <<: *api-image
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://orders:orders@postgres:5432/orders
+      SMTP_URL: smtp://mailpit:1025
+      PORT: "8080"
+      FRONTEND_URL: http://localhost:3000
+
+  worker:
+    <<: *api-image
+    command: ["sh", "-c", "npx nest build && node dist/database/migrate.js && exec npx nest start --watch --preserveWatchOutput --entryFile worker"]
+
+  postgres:
+    image: postgres:17-alpine
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.29
+    platform: linux/amd64
+    ports:
+      - "8025:8025"
+
+volumes:
+  postgres-data:
