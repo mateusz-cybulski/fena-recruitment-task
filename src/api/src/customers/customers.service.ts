@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { toCustomerDto, type CustomerDto } from './customer.dto.js';
+import type { CustomerDto } from './customer.dto.js';
+import { toCustomerDto } from './customer.mapper.js';
 import { Customer } from './customer.entity.js';
 
 @Injectable()

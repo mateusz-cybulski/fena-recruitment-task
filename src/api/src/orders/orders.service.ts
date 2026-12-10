@@ -14,7 +14,8 @@ import {
   type ShortProduct,
 } from './order-rejection.js';
 import { hashOrderRequest, type PlaceOrderRequest } from './order-request.js';
-import { toOrderDto, type OrderDto } from './order.dto.js';
+import type { OrderDto } from './order.dto.js';
+import { toOrderDto } from './order.mapper.js';
 import { Order } from './order.entity.js';
 import { priceOrder } from './pricing/price-order.js';
 import type { PricedProduct, PricingFailure } from './pricing/pricing.types.js';

@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { toProductDto, type ProductListDto } from './product.dto.js';
+import type { ProductListDto } from './product.dto.js';
+import { toProductDto } from './product.mapper.js';
 import { Product } from './product.entity.js';
 
 @Injectable()
