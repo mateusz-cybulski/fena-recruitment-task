@@ -4,6 +4,7 @@ import { CustomersModule } from './customers/customers.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { OrdersModule } from './orders/orders.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { ProductsModule } from './products/products.module.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { ProductsModule } from './products/products.module.js';
     ProductsModule,
     CustomersModule,
     OrdersModule,
+    PaymentsModule,
   ],
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
 })

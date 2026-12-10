@@ -7,6 +7,8 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
   type Relation,
 } from 'typeorm';
 import { columnIn } from '@src/database/check-constraint.js';
@@ -20,16 +22,22 @@ import {
 export const PAYMENT_METHOD_VALUES = ['card', 'fully_discounted'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHOD_VALUES)[number];
 
-export const PAYMENT_OUTCOME_VALUES = ['succeeded', 'failed'] as const;
-export type PaymentOutcome = (typeof PAYMENT_OUTCOME_VALUES)[number];
+export const PAYMENT_ATTEMPT_STATUS_VALUES = [
+  'processing',
+  'succeeded',
+  'failed',
+] as const;
+export type PaymentAttemptStatus =
+  (typeof PAYMENT_ATTEMPT_STATUS_VALUES)[number];
 
 @Entity()
-@Index('payment_one_success_per_order', ['orderId'], {
+@Unique('payment_order_idempotency_key', ['orderId', 'idempotencyKey'])
+@Index('payment_one_active_per_order', ['orderId'], {
   unique: true,
-  where: `"outcome" = 'succeeded'`,
+  where: `"status" IN ('processing', 'succeeded')`,
 })
 @Check('payment_method', columnIn('method', PAYMENT_METHOD_VALUES))
-@Check('payment_outcome', columnIn('outcome', PAYMENT_OUTCOME_VALUES))
+@Check('payment_status', columnIn('status', PAYMENT_ATTEMPT_STATUS_VALUES))
 @Check('payment_currency', columnIn('currency', SUPPORTED_CURRENCY_CODES))
 @Check('payment_amount', `"amount_minor" >= 0`)
 export class Payment {
@@ -47,7 +55,13 @@ export class Payment {
   method: PaymentMethod;
 
   @Column({ type: 'varchar', length: TEXT_LIMIT.status })
-  outcome: PaymentOutcome;
+  status: PaymentAttemptStatus;
+
+  @Column({ type: 'varchar', length: TEXT_LIMIT.idempotencyKey })
+  idempotencyKey: string;
+
+  @Column({ type: 'char', length: TEXT_LIMIT.sha256Hex })
+  idempotencyRequestHash: string;
 
   @Column({ type: 'integer' })
   amountMinor: number;
@@ -67,4 +81,7 @@ export class Payment {
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt: Date;
 }

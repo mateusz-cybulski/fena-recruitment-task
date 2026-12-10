@@ -125,17 +125,22 @@ describe('order constraints', () => {
     const payment = {
       orderId: order.id,
       method: 'card' as const,
-      outcome: 'succeeded' as const,
+      status: 'succeeded' as const,
       amountMinor: 1200,
       currency: customer.orderCurrency,
+      idempotencyRequestHash: '0'.repeat(64),
     };
     await database()
       .getRepository(Payment)
-      .insert({ ...payment, outcome: 'failed' });
-    await database().getRepository(Payment).insert(payment);
+      .insert({ ...payment, status: 'failed', idempotencyKey: 'declined' });
+    await database()
+      .getRepository(Payment)
+      .insert({ ...payment, idempotencyKey: 'accepted' });
 
     await expectPostgresError(
-      database().getRepository(Payment).insert(payment),
+      database()
+        .getRepository(Payment)
+        .insert({ ...payment, idempotencyKey: 'accepted-again' }),
       POSTGRES_ERROR.uniqueViolation,
     );
   });
